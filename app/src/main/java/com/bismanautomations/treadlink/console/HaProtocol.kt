@@ -6,8 +6,10 @@ package com.bismanautomations.treadlink.console
  * - Pairing: POST `{"code", "console_id", "name"}` to
  *   `/api/webhook/ifit_pair` while setup is showing the code. 200 with
  *   `{"webhook_id"}` on success, 404 for a wrong code, 429 after too many.
- * - Readings: POST the JSON from [ConsoleState.toJson] to
- *   `/api/webhook/<webhook_id>`; the integration answers `{"ok": true}`.
+ * - Readings: POST the JSON from [ConsoleState.toJson], plus
+ *   `app_version` (see [readingsBody]), to `/api/webhook/<webhook_id>`;
+ *   the integration answers `{"ok": true}`. ha-ifit 2.1 and newer show the
+ *   version in a TreadLink Console update entity.
  *
  * Home Assistant answers 200 with an empty body for a webhook it doesn't
  * know, so an empty answer means "not paired" (or "not waiting for a code").
@@ -47,6 +49,12 @@ object HaProtocol {
 
     fun pairBody(code: String, consoleId: String, name: String): String =
         "{\"code\":${quote(code)},\"console_id\":${quote(consoleId)},\"name\":${quote(name)}}"
+
+    /** The readings with this app's version added. */
+    fun readingsBody(stateJson: String, appVersion: String): String {
+        val version = "\"app_version\":${quote(appVersion)}"
+        return if (stateJson == "{}") "{$version}" else "${stateJson.dropLast(1)},$version}"
+    }
 
     fun pairResult(status: Int, body: String): PairResult = when {
         status == 200 -> webhookId.find(body)?.let { PairResult.Paired(it.groupValues[1]) }

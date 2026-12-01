@@ -16,6 +16,15 @@ class HaProtocolTest {
     }
 
     @Test
+    fun readingsCarryTheAppVersion() {
+        assertEquals("{\"app_version\":\"0.2.0\"}", HaProtocol.readingsBody("{}", "0.2.0"))
+        assertEquals(
+            "{\"speed_kph\":8.0,\"app_version\":\"0.2.0\"}",
+            HaProtocol.readingsBody("{\"speed_kph\":8.0}", "0.2.0"),
+        )
+    }
+
+    @Test
     fun pairResults() {
         assertEquals(
             PairResult.Paired("0a1b2c"),

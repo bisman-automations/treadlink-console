@@ -71,7 +71,9 @@ webhook in Home Assistant:
 ```
 
 Keys: `speed_kph`, `incline_percent`, `heart_rate`, `watts`, `cadence_rpm`,
-`resistance`; only those the console has logged are included. The webhook
+`resistance`; only those the console has logged are included. Each post
+also carries `app_version`, which the integration's TreadLink Console update
+entity uses to tell you when a newer release is out. The webhook
 address is private to the treadmill and only accepted from your home
 network.
 

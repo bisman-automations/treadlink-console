@@ -128,7 +128,8 @@ class TreadLinkService : Service() {
                 val webhookId = settings.webhookId
                 if (baseUrl == null || webhookId == null) break
                 if (policy.shouldSend(now)) {
-                    val result = client.send(baseUrl, webhookId, state.toJson())
+                    val body = HaProtocol.readingsBody(state.toJson(), BuildConfig.VERSION_NAME)
+                    val result = client.send(baseUrl, webhookId, body)
                     Status.lastResult = result
                     if (result == HaProtocol.SendResult.OK) {
                         policy.sent(SystemClock.elapsedRealtime())

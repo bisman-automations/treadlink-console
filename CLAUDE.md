@@ -34,7 +34,8 @@ before changing anything.
   `incline_percent`, `heart_rate`, `watts`, `cadence_rpm`, `resistance`),
   pairing (`POST /api/webhook/ifit_pair` with `{code, console_id, name}` ->
   `{webhook_id}`; 404 wrong code, 429 too many) and `{"ok": true}` from the
-  treadmill's webhook. Change it only together with ha-ifit.
+  treadmill's webhook, plus `app_version` on every reading (ha-ifit 2.1+
+  update entity). Change it only together with ha-ifit.
 - Keep the parser in step with python-ifit-console (same markers, same
   vectors).
 - minSdk 21: consoles run old Android. Guard newer APIs with
