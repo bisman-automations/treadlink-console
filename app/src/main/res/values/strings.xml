@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TreadLink Console</string>
+    <string name="channel_name">Sending to Home Assistant</string>
+    <string name="notification_text">Sending treadmill data to Home Assistant</string>
+    <string name="version">Version %1$s</string>
+
+    <string name="status_not_paired">Not paired with Home Assistant</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_sending">Sending to Home Assistant</string>
+    <string name="status_cant_reach">Can\'t reach Home Assistant. Retrying…</string>
+    <string name="status_unknown_to_ha">Home Assistant doesn\'t know this treadmill. If you deleted it there, forget this pairing and pair again.</string>
+
+    <string name="storage_warning">TreadLink Console can\'t read iFIT\'s log yet. Over ADB, run:\nadb shell appops set com.bismanautomations.treadlink.console MANAGE_EXTERNAL_STORAGE allow\n(or, on Android 10 and older, pm grant com.bismanautomations.treadlink.console android.permission.READ_EXTERNAL_STORAGE)</string>
+    <string name="log_file">iFIT log: %1$s</string>
+    <string name="no_log">iFIT log: not found yet</string>
+    <string name="read_error">Can\'t read the log: %1$s</string>
+    <string name="speed">Speed: %1$.1f km/h</string>
+    <string name="incline">Incline: %1$.1f %%</string>
+    <string name="heart_rate">Heart rate: %1$.0f bpm</string>
+    <string name="watts">Power: %1$.0f W</string>
+    <string name="cadence">Cadence: %1$.0f rpm</string>
+    <string name="resistance">Resistance: %1$.0f</string>
+    <string name="last_sent">Last sent: %1$s</string>
+
+    <string name="pair_title">Pair with Home Assistant</string>
+    <string name="pair_help">In Home Assistant, go to Settings &gt; Devices &amp; services &gt; Add integration and choose iFIT Treadmill. Enter the code it shows here.</string>
+    <string name="searching">Looking for Home Assistant on the network…</string>
+    <string name="found_server">%1$s (%2$s)</string>
+    <string name="url_hint">Home Assistant address, e.g. http://homeassistant.local:8123</string>
+    <string name="code_hint">Code, e.g. ABC 123</string>
+    <string name="name_hint">Name for this treadmill</string>
+    <string name="pair">Pair</string>
+    <string name="pairing">Pairing…</string>
+    <string name="error_url">Enter Home Assistant\'s address.</string>
+    <string name="error_code">The code has six letters and numbers.</string>
+    <string name="error_wrong_code">That code isn\'t right. Check the code Home Assistant shows.</string>
+    <string name="error_too_many">Too many wrong codes. Wait a minute and try again.</string>
+    <string name="error_not_waiting">Home Assistant isn\'t waiting for a code. Start adding iFIT Treadmill in Home Assistant first, and use its address on your home network.</string>
+    <string name="error_failed">Couldn\'t reach Home Assistant: %1$s</string>
+
+    <string name="paired_to">Paired with %1$s</string>
+    <string name="unpair">Forget pairing</string>
+    <string name="read_only_note">TreadLink Console only reads. It never changes speed or incline, or starts or stops the belt.</string>
+</resources>

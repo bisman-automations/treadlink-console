@@ -1,0 +1,87 @@
+package com.bismanautomations.treadlink.console
+
+/**
+ * What the iFIT Treadmill integration (ha-ifit 2.0 and newer) expects:
+ *
+ * - Pairing: POST `{"code", "console_id", "name"}` to
+ *   `/api/webhook/ifit_pair` while setup is showing the code. 200 with
+ *   `{"webhook_id"}` on success, 404 for a wrong code, 429 after too many.
+ * - Readings: POST the JSON from [ConsoleState.toJson] to
+ *   `/api/webhook/<webhook_id>`; the integration answers `{"ok": true}`.
+ *
+ * Home Assistant answers 200 with an empty body for a webhook it doesn't
+ * know, so an empty answer means "not paired" (or "not waiting for a code").
+ */
+object HaProtocol {
+    const val PAIR_WEBHOOK = "ifit_pair"
+    const val DEFAULT_PORT = 8123
+
+    sealed class PairResult {
+        data class Paired(val webhookId: String) : PairResult()
+        data object WrongCode : PairResult()
+        data object TooManyAttempts : PairResult()
+        data object NotWaiting : PairResult()
+        data class Failed(val message: String) : PairResult()
+    }
+
+    enum class SendResult { OK, NOT_PAIRED, FAILED }
+
+    private val webhookId = Regex(""""webhook_id"\s*:\s*"([A-Za-z0-9_\-]+)"""")
+    private val ok = Regex(""""ok"\s*:\s*true""")
+
+    fun quote(value: String): String = buildString {
+        append('"')
+        for (c in value) {
+            when {
+                c == '"' -> append("\\\"")
+                c == '\\' -> append("\\\\")
+                c == '\n' -> append("\\n")
+                c == '\r' -> append("\\r")
+                c == '\t' -> append("\\t")
+                c < ' ' -> append("\\u%04x".format(c.code))
+                else -> append(c)
+            }
+        }
+        append('"')
+    }
+
+    fun pairBody(code: String, consoleId: String, name: String): String =
+        "{\"code\":${quote(code)},\"console_id\":${quote(consoleId)},\"name\":${quote(name)}}"
+
+    fun pairResult(status: Int, body: String): PairResult = when {
+        status == 200 -> webhookId.find(body)?.let { PairResult.Paired(it.groupValues[1]) }
+            ?: PairResult.NotWaiting
+        status == 404 -> PairResult.WrongCode
+        status == 429 -> PairResult.TooManyAttempts
+        else -> PairResult.Failed("Home Assistant answered $status")
+    }
+
+    fun sendResult(status: Int, body: String): SendResult = when {
+        status == 200 && ok.containsMatchIn(body) -> SendResult.OK
+        status == 200 -> SendResult.NOT_PAIRED
+        else -> SendResult.FAILED
+    }
+
+    /**
+     * Tidies a typed address: adds http:// when there is no scheme, the
+     * default port when there is neither scheme nor port, and drops any
+     * path or trailing slash. Null if it can't be an address.
+     */
+    fun normalizeUrl(input: String): String? {
+        var text = input.trim()
+        if (text.isEmpty() || text.any { it.isWhitespace() }) return null
+        val hadScheme = "://" in text
+        if (!hadScheme) text = "http://$text"
+        val scheme = text.substringBefore("://").lowercase()
+        if (scheme != "http" && scheme != "https") return null
+        val hostPort = text.substringAfter("://").substringBefore('/').substringBefore('?')
+        if (hostPort.isEmpty()) return null
+        val hasPort = if (hostPort.startsWith("[")) "]:" in hostPort else ':' in hostPort
+        val port = if (!hadScheme && !hasPort) ":$DEFAULT_PORT" else ""
+        return "$scheme://$hostPort$port"
+    }
+
+    /** Codes are shown as "ABC 123"; accept them with or without spaces or dashes. */
+    fun normalizeCode(input: String): String =
+        input.uppercase().filter { it.isLetterOrDigit() }
+}

@@ -1,0 +1,66 @@
+# TreadLink Console: notes for Claude and other coding agents
+
+Android app (Kotlin, package `com.bismanautomations.treadlink.console`)
+that runs on an iFIT treadmill's console, follows iFIT's log, and posts the
+live values to the iFIT Treadmill Home Assistant integration
+(bisman-automations/ha-ifit, 2.0 and newer) through a webhook. Read this
+before changing anything.
+
+## Layout
+
+- `app/src/main/java/.../console/`
+  - Plain Kotlin, unit tested on the JVM: `LogParser` (log line ->
+    `Reading`), `LogFinder` (which log is current), `LogTailer` (follows a
+    file, read-only), `ConsoleState` (latest values, webhook JSON),
+    `SendPolicy` (when to post), `HaProtocol` (request bodies, response
+    meaning, address and code tidying).
+  - Android: `TreadLinkService` (foreground service, worker thread,
+    500 ms loop), `HaClient` (HttpURLConnection), `HaDiscovery` (NsdManager,
+    `_home-assistant._tcp`), `Settings` (SharedPreferences), `Status`,
+    `BootReceiver`, `MainActivity` (plain `Activity` and XML views, no
+    AppCompat or Compose).
+- `app/src/test/`: JUnit 4. `resources/vectors.json` comes from
+  python-ifit-console's `tools/emit_vectors.py`; regenerate it there rather
+  than editing it here.
+- `.github/workflows/ci.yml` (tests, lint, debug APK) and
+  `draft-release.yml` (signed APK on a draft release).
+
+## Conventions
+
+- Read-only: never write to iFIT's files, and never add anything that
+  changes speed, incline or the belt, or talks to the treadmill's motor
+  controller.
+- The contract with ha-ifit: the webhook JSON keys (`speed_kph`,
+  `incline_percent`, `heart_rate`, `watts`, `cadence_rpm`, `resistance`),
+  pairing (`POST /api/webhook/ifit_pair` with `{code, console_id, name}` ->
+  `{webhook_id}`; 404 wrong code, 429 too many) and `{"ok": true}` from the
+  treadmill's webhook. Change it only together with ha-ifit.
+- Keep the parser in step with python-ifit-console (same markers, same
+  vectors).
+- minSdk 21: consoles run old Android. Guard newer APIs with
+  `Build.VERSION.SDK_INT` checks; lint's NewApi check is fatal.
+- No dependencies beyond `androidx.core` without a good reason; the APK is
+  sideloaded onto small, old tablets.
+- Never commit signing keys or passwords. Release signing comes only from
+  Actions secrets (see README, Releases).
+- Never put personal details in the repo (addresses, device identifiers,
+  real URLs of anyone's Home Assistant). Use placeholders.
+
+## Releases and commits
+
+- The version is `treadlink.versionName` in `gradle.properties`; bump
+  `treadlink.versionCode` by one in the same commit. Semantic versioning.
+- Every push to `main` ships as a release. In that same commit, named
+  `Release X.Y.Z`, bump the version and write the notes directly under a new
+  `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md` (Keep a Changelog),
+  with the compare link at the bottom. No `## [Unreleased]` section.
+- Ask Donavan before every push. Push fast-forward only: never force-push,
+  rebase or amend anything already pushed.
+- Pushing to `main` refreshes the draft `vX.Y.Z`. **Donavan publishes the
+  draft himself.** Never create or push tags, publish releases, or edit
+  published releases.
+- Author commits as `Donavan Becker <donavan.becker@icloud.com>`. Credit an
+  AI assistant with a `Co-Authored-By:` trailer if you like, never as the
+  author. Subject lines are plain and imperative; no `fix:`/`feat:`
+  prefixes.
+- Commit and push only when asked.
