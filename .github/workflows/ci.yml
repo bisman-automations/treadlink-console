@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: 17
       # Also checks gradle-wrapper.jar is an official Gradle release.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Unit tests, lint and debug build
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
       - name: Upload reports
