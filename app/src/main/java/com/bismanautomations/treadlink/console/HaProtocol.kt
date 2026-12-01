@@ -1,21 +1,21 @@
 package com.bismanautomations.treadlink.console
 
 /**
- * What the iFIT Treadmill integration (ha-ifit 2.0 and newer) expects:
+ * What the Treadmill Mgmt integration (ha-treadmill-mgmt 3.0 and newer) expects:
  *
  * - Pairing: POST `{"code", "console_id", "name"}` to
- *   `/api/webhook/ifit_pair` while setup is showing the code. 200 with
+ *   `/api/webhook/treadmill_mgmt_pair` while setup is showing the code. 200 with
  *   `{"webhook_id"}` on success, 404 for a wrong code, 429 after too many.
  * - Readings: POST the JSON from [ConsoleState.toJson], plus
  *   `app_version` (see [readingsBody]), to `/api/webhook/<webhook_id>`;
- *   the integration answers `{"ok": true}`. ha-ifit 2.1 and newer show the
+ *   the integration answers `{"ok": true}`. The integration shows the
  *   version in a TreadLink Console update entity.
  *
  * Home Assistant answers 200 with an empty body for a webhook it doesn't
  * know, so an empty answer means "not paired" (or "not waiting for a code").
  */
 object HaProtocol {
-    const val PAIR_WEBHOOK = "ifit_pair"
+    const val PAIR_WEBHOOK = "treadmill_mgmt_pair"
     const val DEFAULT_PORT = 8123
 
     sealed class PairResult {

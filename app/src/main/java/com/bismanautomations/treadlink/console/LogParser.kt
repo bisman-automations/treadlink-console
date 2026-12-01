@@ -1,23 +1,23 @@
 package com.bismanautomations.treadlink.console
 
 /**
- * Reads values out of iFIT's own log lines, for example
+ * Reads values out of the treadmill software's own log lines, for example
  *
  *     Changed KPH 8.0
  *     2026-11-30 06:01:02.123 I/... Changed Actual Grade 2.5
  *
  * The value is the last token, sometimes with a decimal comma. Heart rate
- * lines are iFIT's own format: the bpm is the 15th whitespace-separated
+ * lines have their own format: the bpm is the 15th whitespace-separated
  * field, or the 11th when that one is 0.
  *
  * Tested against app/src/test/resources/vectors.json, which started as the
- * vectors of the (now retired) ifit-console Python library.
+ * vectors of a (now retired) Python library.
  */
 object LogParser {
     private val number = Regex("""^-?\d+(?:[.,]\d+)?$""")
     private val whitespace = Regex("""\s+""")
 
-    // Matched case-sensitively, as iFIT logs them; the "X changed" forms
+    // Matched case-sensitively, as the software logs them; the "X changed" forms
     // are from older consoles. More specific markers come first.
     private val markers = listOf(
         "Changed Actual KPH" to ReadingKind.SPEED,

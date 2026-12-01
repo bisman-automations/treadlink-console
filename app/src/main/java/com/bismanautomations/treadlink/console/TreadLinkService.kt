@@ -18,9 +18,9 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Follows iFIT's log and posts the latest values to Home Assistant. Runs in
+ * Follows the treadmill software's log and posts the latest values to Home Assistant. Runs in
  * the foreground so Android keeps it alive. Only reads: it never writes to
- * iFIT's files or sends anything to the treadmill.
+ * the treadmill software's files or sends anything to the treadmill.
  */
 class TreadLinkService : Service() {
     @Volatile private var worker: Thread? = null

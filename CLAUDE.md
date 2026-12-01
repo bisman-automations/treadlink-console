@@ -1,9 +1,10 @@
 # TreadLink Console: notes for Claude and other coding agents
 
 Android app (Kotlin, package `com.bismanautomations.treadlink.console`)
-that runs on an iFIT treadmill's console, follows iFIT's log, and posts the
-live values to the iFIT Treadmill Home Assistant integration
-(bisman-automations/ha-ifit, 2.0 and newer) through a webhook. Read this
+that runs on a touchscreen treadmill's console, follows the treadmill
+software's log, and posts the live values to the Treadmill Mgmt Home
+Assistant integration (bisman-automations/ha-treadmill-mgmt, 3.0 and newer)
+through a webhook. Read this
 before changing anything.
 
 ## Layout
@@ -21,27 +22,30 @@ before changing anything.
     AppCompat or Compose).
 - `app/src/test/`: JUnit 4. `resources/vectors.json` holds log lines and
   the reading each should give (`expected` null for none). It started as
-  the retired ifit-console Python library's vectors and is now maintained
+  the retired Python library's vectors and is now maintained
   here: add a vector with every parser change.
 - `.github/workflows/ci.yml` (tests, lint, debug APK) and
   `draft-release.yml` (signed APK on a draft release).
 
 ## Conventions
 
-- Read-only: never write to iFIT's files, and never add anything that
+- Read-only: never write to the treadmill software's files, and never add anything that
   changes speed, incline or the belt, or talks to the treadmill's motor
   controller.
-- The contract with ha-ifit: the webhook JSON keys (`speed_kph`,
+- The contract with ha-treadmill-mgmt: the webhook JSON keys (`speed_kph`,
   `incline_percent`, `heart_rate`, `watts`, `cadence_rpm`, `resistance`),
-  pairing (`POST /api/webhook/ifit_pair` with `{code, console_id, name}` ->
+  pairing (`POST /api/webhook/treadmill_mgmt_pair` with `{code, console_id, name}` ->
   `{webhook_id}`; 404 wrong code, 429 too many) and `{"ok": true}` from the
-  treadmill's webhook, plus `app_version` on every reading (ha-ifit 2.1+
-  update entity). Change it only together with ha-ifit.
+  treadmill's webhook, plus `app_version` on every reading (update
+  entity). Change it only together with ha-treadmill-mgmt.
 - Every parser change comes with a new vector in `vectors.json`.
 - minSdk 21: consoles run old Android. Guard newer APIs with
   `Build.VERSION.SDK_INT` checks; lint's NewApi check is fatal.
 - No dependencies beyond `androidx.core` without a good reason; the APK is
   sideloaded onto small, old tablets.
+- No treadmill or fitness-platform brand names in names, UI text, docs or
+  comments; say "the treadmill's own software". File paths and package
+  names the app must read (in `LogFinder`) are the only exception.
 - Never commit signing keys or passwords. Release signing comes only from
   Actions secrets (see README, Releases).
 - Never put personal details in the repo (addresses, device identifiers,

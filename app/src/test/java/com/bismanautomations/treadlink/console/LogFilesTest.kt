@@ -12,7 +12,7 @@ class LogFilesTest {
     val tmp = TemporaryFolder()
 
     @Test
-    fun findsGlassOsLogFirst() {
+    fun findsSingleLogFirst() {
         val glass = tmp.newFile("log.latest.txt")
         val dir = tmp.newFolder("wolf")
         File(dir, "a_logs.txt").writeText("x")

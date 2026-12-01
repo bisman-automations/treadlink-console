@@ -10,5 +10,5 @@ enum class ReadingKind(val jsonKey: String) {
     RESISTANCE("resistance"),
 }
 
-/** One value read from iFIT's log. */
+/** One value read from the treadmill software's log. */
 data class Reading(val kind: ReadingKind, val value: Double)

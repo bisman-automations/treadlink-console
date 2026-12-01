@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.bismanautomations.treadlink.console"
-        // iFIT consoles run old Android releases.
+        // Treadmill consoles run old Android releases.
         minSdk = 21
         targetSdk = 35
         versionCode = providers.gradleProperty("treadlink.versionCode").get().toInt()
