@@ -96,9 +96,10 @@ two minutes, it reports the belt as stopped.
 ## Development
 
 The log parser, log follower, send timing and Home Assistant protocol are
-plain Kotlin with JVM unit tests. The parser runs the same test vectors as
-the [ifit-console](https://github.com/bisman-automations/python-ifit-console)
-Python library (`app/src/test/resources/vectors.json`).
+plain Kotlin with JVM unit tests. The parser's test vectors
+(`app/src/test/resources/vectors.json`, log lines and the reading each one
+gives) are maintained here; add a line whenever the parser learns a new
+one.
 
 ```sh
 ./gradlew testDebugUnitTest lintDebug assembleDebug

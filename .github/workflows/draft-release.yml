@@ -82,7 +82,7 @@ jobs:
           TREADLINK_KEY_PASSWORD: ${{ secrets.TREADLINK_KEY_PASSWORD }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "treadlink-console-$VERSION.apk"
           rm -f "$RUNNER_TEMP/release.jks"
 

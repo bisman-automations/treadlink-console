@@ -10,8 +10,8 @@ package com.bismanautomations.treadlink.console
  * lines are iFIT's own format: the bpm is the 15th whitespace-separated
  * field, or the 11th when that one is 0.
  *
- * Kept in step with the ifit-console Python library: the tests run the same
- * vectors (app/src/test/resources/vectors.json).
+ * Tested against app/src/test/resources/vectors.json, which started as the
+ * vectors of the (now retired) ifit-console Python library.
  */
 object LogParser {
     private val number = Regex("""^-?\d+(?:[.,]\d+)?$""")

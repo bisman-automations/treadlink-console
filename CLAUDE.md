@@ -19,9 +19,10 @@ before changing anything.
     `_home-assistant._tcp`), `Settings` (SharedPreferences), `Status`,
     `BootReceiver`, `MainActivity` (plain `Activity` and XML views, no
     AppCompat or Compose).
-- `app/src/test/`: JUnit 4. `resources/vectors.json` comes from
-  python-ifit-console's `tools/emit_vectors.py`; regenerate it there rather
-  than editing it here.
+- `app/src/test/`: JUnit 4. `resources/vectors.json` holds log lines and
+  the reading each should give (`expected` null for none). It started as
+  the retired ifit-console Python library's vectors and is now maintained
+  here: add a vector with every parser change.
 - `.github/workflows/ci.yml` (tests, lint, debug APK) and
   `draft-release.yml` (signed APK on a draft release).
 
@@ -36,8 +37,7 @@ before changing anything.
   `{webhook_id}`; 404 wrong code, 429 too many) and `{"ok": true}` from the
   treadmill's webhook, plus `app_version` on every reading (ha-ifit 2.1+
   update entity). Change it only together with ha-ifit.
-- Keep the parser in step with python-ifit-console (same markers, same
-  vectors).
+- Every parser change comes with a new vector in `vectors.json`.
 - minSdk 21: consoles run old Android. Guard newer APIs with
   `Build.VERSION.SDK_INT` checks; lint's NewApi check is fatal.
 - No dependencies beyond `androidx.core` without a good reason; the APK is
