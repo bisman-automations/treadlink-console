@@ -77,6 +77,38 @@
   }
  },
  {
+  "line": "23:12:22.511 INFO SDS Changed KPH from 1.6 kph to 0.0 kph",
+  "expected": {
+   "kind": "speed",
+   "value": 0.0
+  }
+ },
+ {
+  "line": "23:12:10.402 INFO SDS Changed KPH from 0.0 kph to 1.8 kph",
+  "expected": {
+   "kind": "speed",
+   "value": 1.8
+  }
+ },
+ {
+  "line": "23:12:40.120 INFO SDS Changed Grade from 0.0 % to 2.5 %",
+  "expected": {
+   "kind": "incline",
+   "value": 2.5
+  }
+ },
+ {
+  "line": "23:12:40.120 INFO SDS Changed Grade from 0.0% to 2.5%",
+  "expected": {
+   "kind": "incline",
+   "value": 2.5
+  }
+ },
+ {
+  "line": "23:12:40.120 INFO SDS Changed KPH from 1.6 kph to fast",
+  "expected": null
+ },
+ {
   "line": "Changed KPH nope",
   "expected": null
  },

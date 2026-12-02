@@ -5,8 +5,11 @@ package com.bismanautomations.treadlink.console
  *
  *     Changed KPH 8.0
  *     2026-11-30 06:01:02.123 I/... Changed Actual Grade 2.5
+ *     23:12:22.511 INFO SDS Changed KPH from 1.6 kph to 0.0 kph
  *
- * The value is the last token, sometimes with a decimal comma. Heart rate
+ * The value is the number after the marker, or after its last "to" when the
+ * line gives the old and new values; it may carry a unit ("kph", "%") and a
+ * decimal comma. Heart rate
  * lines have their own format: the bpm is the 15th whitespace-separated
  * field, or the 11th when that one is 0.
  *
@@ -15,6 +18,7 @@ package com.bismanautomations.treadlink.console
  */
 object LogParser {
     private val number = Regex("""^-?\d+(?:[.,]\d+)?$""")
+    private val numberWithUnit = Regex("""^(-?\d+(?:[.,]\d+)?)(?:%|kph|mph|rpm|w)?$""", RegexOption.IGNORE_CASE)
     private val whitespace = Regex("""\s+""")
 
     // Matched case-sensitively, as the software logs them; the "X changed" forms
@@ -38,6 +42,22 @@ object LogParser {
         return trimmed.replace(',', '.').toDouble()
     }
 
+    /**
+     * The new value in the text after a marker: "8.0", "3,5", or
+     * "from 1.6 kph to 0.0 kph" (the value after the last "to"). Only a
+     * number, optionally followed by its unit, counts.
+     */
+    private fun valueAfter(rest: String): Double? {
+        val tokens = rest.trim().split(whitespace).filter { it.isNotEmpty() }
+        val lastTo = tokens.lastIndexOf("to")
+        val value = if (lastTo >= 0) tokens.drop(lastTo + 1) else tokens.takeLast(1)
+        // The number, then at most a separate unit word: "0.0 kph", "2.0 %", "2.0%".
+        if (value.isEmpty() || value.size > 2) return null
+        if (value.size == 2 && numberOf(value[1]) != null) return null
+        val match = numberWithUnit.matchEntire(value[0]) ?: return null
+        return match.groupValues[1].replace(',', '.').toDouble()
+    }
+
     /** The reading in one log line, or null if it has none. */
     fun parseLine(raw: String): Reading? {
         val line = raw.trim()
@@ -55,7 +75,7 @@ object LogParser {
 
         for ((marker, kind) in markers) {
             if (marker in line) {
-                val value = numberOf(line.split(whitespace).last()) ?: return null
+                val value = valueAfter(line.substringAfter(marker)) ?: return null
                 if (kind == ReadingKind.SPEED && value < 0) return null
                 return Reading(kind, value)
             }
