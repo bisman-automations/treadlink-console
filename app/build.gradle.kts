@@ -44,6 +44,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        aidl = true
     }
 
     // Kotlin compiles for the same JVM target (built into the plugin).
@@ -60,6 +61,11 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
+
+    // Shizuku: run shell-level commands (taps, tablet settings) without root, for
+    // the optional Home Assistant control feature. Read-only operation uses neither.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")

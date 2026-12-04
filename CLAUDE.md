@@ -29,20 +29,33 @@ before changing anything.
 
 ## Conventions
 
-- Read-only: never write to the treadmill software's files, and never add anything that
-  changes speed, incline or the belt, or talks to the treadmill's motor
-  controller.
+- Never write to the treadmill software's files, and never talk to the motor
+  controller or the serial/USB motor board directly. The app does not drive the
+  motor.
+- Control (optional, off by default) is an on-console floating panel
+  (`OverlayController`) that presses the treadmill's own on-screen controls with
+  calibrated taps run through Shizuku. The treadmill's own software still runs the
+  motor and keeps every limit and the safety stop. Enforce the safety policy in
+  `ControlPolicy` (stop/pause always; speed/incline only while the belt moves;
+  start needs a confirming tap) and keep it covered by tests. Reading stays the
+  default and must work with control off and with no Shizuku. There is no network
+  control path on the console: nothing drives the belt from off-device.
 - The contract with ha-treadmill-mgmt: the webhook JSON keys (`speed_kph`,
   `incline_percent`, `heart_rate`, `watts`, `cadence_rpm`, `resistance`),
   pairing (`POST /api/webhook/treadmill_mgmt_pair` with `{code, console_id, name}` ->
   `{webhook_id}`; 404 wrong code, 429 too many) and `{"ok": true}` from the
   treadmill's webhook, plus `app_version` on every reading (update
   entity). Change it only together with ha-treadmill-mgmt.
+- Control is on-console only (the floating panel). It needs Shizuku (`dev.rikka.shizuku`),
+  the `SYSTEM_ALERT_WINDOW` permission, and calibrated tap targets in `Settings`.
+  The device must be reachable by ADB to start Shizuku; root is not used, and is
+  not available on the target console (patched exploit, no USB for BROM).
 - Every parser change comes with a new vector in `vectors.json`.
 - minSdk 21: consoles run old Android. Guard newer APIs with
   `Build.VERSION.SDK_INT` checks; lint's NewApi check is fatal.
-- No dependencies beyond `androidx.core` without a good reason; the APK is
-  sideloaded onto small, old tablets.
+- No dependencies beyond `androidx.core` and `dev.rikka.shizuku:api`/`:provider`
+  (for the control feature) without a good reason; the APK is sideloaded onto
+  small, old tablets.
 - No treadmill or fitness-platform brand names in names, UI text, docs or
   comments; say "the treadmill's own software". File paths and package
   names the app must read (in `LogFinder`) are the only exception.

@@ -34,15 +34,38 @@ class TreadLinkService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_CALIBRATE) {
+            captureForCalibration()
+            return START_STICKY
+        }
         if (worker == null) {
             worker = Thread({ work(settings) }, "TreadLink").also { it.start() }
         }
         return START_STICKY
     }
 
+    /**
+     * Grabs the treadmill's screen for calibration and opens [CalibrationActivity].
+     * Triggered from the notification so the treadmill app is what's showing, not us.
+     */
+    private fun captureForCalibration() {
+        Thread {
+            // Let the notification shade finish closing so we capture the treadmill.
+            try {
+                Thread.sleep(600)
+            } catch (e: InterruptedException) {
+                return@Thread
+            }
+            val target = File(getExternalFilesDir(null), "cal.png")
+            val ok = ShizukuShell.run(this, ShellCommands.screencap(target.absolutePath))
+            CalibrationActivity.launch(this, if (ok) target.absolutePath else null)
+        }.start()
+    }
+
     override fun onDestroy() {
         worker?.interrupt()
         worker = null
+        OverlayController.hide()
         Status.running = false
         super.onDestroy()
     }
@@ -60,13 +83,22 @@ class TreadLinkService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(this, CHANNEL)
+        val builder = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(getString(R.string.notification_text))
             .setContentIntent(open)
             .setOngoing(true)
-            .build()
+        if (Settings(this).overlayEnabled) {
+            val capture = PendingIntent.getService(
+                this,
+                1,
+                Intent(this, TreadLinkService::class.java).setAction(ACTION_CALIBRATE),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(0, getString(R.string.calibrate_action), capture)
+        }
+        val notification = builder.build()
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
@@ -88,6 +120,13 @@ class TreadLinkService : Service() {
         var nextSearch = 0L
         Status.running = true
         Status.readings = emptyMap()
+        // Show the floating control panel if the user turned it on and granted the
+        // overlay permission. It reads the live values from Status while shown.
+        val canOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            android.provider.Settings.canDrawOverlays(this)
+        if (settings.overlayEnabled && canOverlay) {
+            OverlayController.show(this)
+        }
         try {
             while (!Thread.currentThread().isInterrupted) {
                 val now = SystemClock.elapsedRealtime()
@@ -143,6 +182,7 @@ class TreadLinkService : Service() {
         } catch (e: InterruptedException) {
             // Stopping.
         } finally {
+            OverlayController.hide()
             Status.running = false
         }
         stopSelf()
@@ -151,6 +191,7 @@ class TreadLinkService : Service() {
     companion object {
         private const val TAG = "TreadLink"
         private const val CHANNEL = "treadlink"
+        const val ACTION_CALIBRATE = "com.bismanautomations.treadlink.console.CALIBRATE"
         private const val NOTIFICATION_ID = 1
         private const val POLL_MS = 500L
         private const val SEARCH_EVERY_MS = 30_000L

@@ -13,6 +13,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import com.bismanautomations.treadlink.console.HaProtocol.PairResult
 
@@ -36,10 +37,18 @@ class MainActivity : Activity() {
     private lateinit var name: EditText
     private lateinit var pairButton: Button
     private lateinit var pairMessage: TextView
+    private lateinit var controlSection: View
+    private lateinit var controlEnable: Switch
+    private lateinit var shizukuStatus: TextView
+    private lateinit var shizukuGrant: Button
+    private lateinit var overlayStatus: TextView
+    private lateinit var overlayGrant: Button
+    private lateinit var calibrateStatus: TextView
 
     private val refresh = object : Runnable {
         override fun run() {
             showStatus()
+            if (settings.isPaired) updateControlUi()
             main.postDelayed(this, 1_000)
         }
     }
@@ -62,11 +71,22 @@ class MainActivity : Activity() {
         name = findViewById(R.id.name)
         pairButton = findViewById(R.id.pair)
         pairMessage = findViewById(R.id.pair_message)
+        controlSection = findViewById(R.id.control_section)
+        controlEnable = findViewById(R.id.control_enable)
+        shizukuStatus = findViewById(R.id.shizuku_status)
+        shizukuGrant = findViewById(R.id.shizuku_grant)
+        overlayStatus = findViewById(R.id.overlay_status)
+        overlayGrant = findViewById(R.id.overlay_grant)
+        calibrateStatus = findViewById(R.id.calibrate_status)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
         name.setText(settings.name)
         pairButton.setOnClickListener { pair() }
         findViewById<Button>(R.id.unpair).setOnClickListener { unpair() }
+        controlEnable.setOnClickListener { onControlToggled(controlEnable.isChecked) }
+        shizukuGrant.setOnClickListener { ShizukuShell.requestPermission() }
+        overlayGrant.setOnClickListener { requestOverlayPermission() }
+        ShizukuShell.addPermissionListener { runOnUiThread { updateControlUi() } }
         discovery = HaDiscovery(this, ::onFound)
 
         askForPermissions()
@@ -110,8 +130,59 @@ class MainActivity : Activity() {
         val paired = settings.isPaired
         pairSection.visibility = if (paired) View.GONE else View.VISIBLE
         pairedSection.visibility = if (paired) View.VISIBLE else View.GONE
+        controlSection.visibility = if (paired) View.VISIBLE else View.GONE
         pairedTo.text = getString(R.string.paired_to, settings.baseUrl.orEmpty())
+        if (paired) updateControlUi()
         if (paired) discovery.stop() else discovery.start()
+    }
+
+    private fun onControlToggled(enabled: Boolean) {
+        settings.overlayEnabled = enabled
+        if (enabled && !canDrawOverlays()) requestOverlayPermission()
+        // Restart the service so it shows or hides the panel and updates the
+        // notification's Calibrate action.
+        if (settings.isPaired) {
+            TreadLinkService.stop(this)
+            TreadLinkService.start(this)
+        }
+        updateControlUi()
+    }
+
+    private fun canDrawOverlays(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.M || android.provider.Settings.canDrawOverlays(this)
+
+    private fun requestOverlayPermission() {
+        if (canDrawOverlays()) return
+        startActivity(
+            android.content.Intent(
+                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:$packageName"),
+            ),
+        )
+    }
+
+    private fun updateControlUi() {
+        controlEnable.isChecked = settings.overlayEnabled
+        when (ShizukuShell.availability()) {
+            ShizukuShell.Availability.READY -> {
+                shizukuStatus.setText(R.string.shizuku_ready)
+                shizukuGrant.visibility = View.GONE
+            }
+            ShizukuShell.Availability.NEEDS_PERMISSION -> {
+                shizukuStatus.setText(R.string.shizuku_needs_permission)
+                shizukuGrant.visibility = View.VISIBLE
+            }
+            ShizukuShell.Availability.NO_SHIZUKU -> {
+                shizukuStatus.setText(R.string.shizuku_missing)
+                shizukuGrant.visibility = View.GONE
+            }
+        }
+        val overlayOk = canDrawOverlays()
+        overlayStatus.setText(if (overlayOk) R.string.overlay_permission_ok else R.string.overlay_permission_needed)
+        overlayGrant.visibility = if (overlayOk) View.GONE else View.VISIBLE
+        calibrateStatus.setText(
+            if (settings.isCalibrated) R.string.calibrate_status_done else R.string.calibrate_status_missing,
+        )
     }
 
     private fun showStatus() {

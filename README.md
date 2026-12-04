@@ -10,9 +10,11 @@ sends them straight to Home Assistant on your network, for the
 [Treadmill Mgmt integration](https://github.com/bisman-automations/ha-treadmill-mgmt)
 (3.0 and newer). No cloud, no fitness account, nothing else on the network.
 
-**Read-only by design.** The app reads the treadmill software's log and
-nothing else. It never
-changes speed or incline, and never starts or stops the belt.
+**Read-only by default.** Out of the box the app reads the treadmill software's
+log and nothing else. It can optionally show a floating control panel on the
+console (see [Control panel](#control-panel-optional)); even then it never drives
+the motor directly — every press goes to the treadmill's own on-screen controls,
+so the treadmill's software keeps its limits and safety stop.
 
 ## Requirements
 
@@ -82,6 +84,31 @@ It reads the newest of the treadmill software's logs: `.valinorlogs/log.latest.t
 newer consoles, or the newest `*_logs.txt` / `FitPro_*` file in
 `.wolflogs` on older ones. When it starts on a log that hasn't changed for
 two minutes, it reports the belt as stopped.
+
+## Control panel (optional)
+
+Off by default. When turned on, TreadLink shows a small floating panel over the
+treadmill's own screen with speed, incline, start and stop controls, plus
+screen-off and volume. It works through [Shizuku](https://shizuku.rikka.app/), so
+it needs no root, and by pressing the treadmill's own controls, so all of the
+treadmill's limits and its safety stop stay in place.
+
+**Safety:** stop and pause always work. Speed and incline only work while the belt
+is already moving. Start needs a second, confirming tap. The panel is draggable,
+so you can move it clear of the controls it presses.
+
+### Set up
+
+1. **Install and start Shizuku** on the console (its app, started over ADB).
+   Shizuku must be started again after each reboot of the console.
+2. In TreadLink Console, turn on **Show control panel over the treadmill**, then
+   grant **Allow Shizuku** and **Allow draw over other apps**.
+3. **Calibrate.** Open your treadmill's workout screen, pull down the TreadLink
+   notification, and tap **Calibrate controls**. The app captures the screen; tap
+   each control (stop, start, speed up/down, incline up/down, pause) once so the
+   panel knows where to press. Skip any that aren't on your screen.
+
+The panel also has screen-off and volume buttons for the console tablet itself.
 
 ## Troubleshooting
 

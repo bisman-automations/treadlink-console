@@ -8,4 +8,5 @@ object Status {
     @Volatile var readings: Map<ReadingKind, Double> = emptyMap()
     @Volatile var lastResult: HaProtocol.SendResult? = null
     @Volatile var lastSentAt: Long = 0
+    @Volatile var overlayShown = false
 }

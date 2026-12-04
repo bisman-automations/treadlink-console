@@ -42,5 +42,49 @@
 
     <string name="paired_to">Paired with %1$s</string>
     <string name="unpair">Forget pairing</string>
-    <string name="read_only_note">TreadLink Console only reads. It never changes speed or incline, or starts or stops the belt.</string>
+    <string name="read_only_note">By default TreadLink Console only reads, and never changes the treadmill. The control panel (below) is off unless you turn it on, and even then every speed, incline and stop press goes through the treadmill\'s own software, which keeps its limits and safety stop.</string>
+
+    <!-- Control overlay -->
+    <string name="control_title">Control panel</string>
+    <string name="control_help">Show a floating panel over your treadmill\'s screen to control speed, incline and stop. It presses the treadmill\'s own controls through Shizuku, so the treadmill\'s software still runs the motor and keeps its limits and stop. Needs Shizuku, the \"draw over other apps\" permission, and a one-time calibration.</string>
+    <string name="control_enable">Show control panel over the treadmill</string>
+    <string name="shizuku_ready">Shizuku: ready</string>
+    <string name="shizuku_needs_permission">Shizuku: tap Allow to let TreadLink use it</string>
+    <string name="shizuku_missing">Shizuku: not running. Install it and start it over ADB, then come back.</string>
+    <string name="shizuku_allow">Allow Shizuku</string>
+    <string name="overlay_permission_needed">Draw over other apps: not granted yet.</string>
+    <string name="overlay_permission_ok">Draw over other apps: granted.</string>
+    <string name="overlay_permission_grant">Allow draw over other apps</string>
+    <string name="calibrate_help">To calibrate: open your treadmill\'s workout screen, pull down the TreadLink notification, and tap \"Calibrate controls\". Then tap each control on the screenshot.</string>
+    <string name="calibrate_status_done">Controls calibrated.</string>
+    <string name="calibrate_status_missing">Controls not calibrated yet.</string>
+    <string name="calibrate_action">Calibrate controls</string>
+    <string name="calibrate_prompt">Tap the %1$s control  (%2$d of %3$d). Skip if it isn\'t on this screen.</string>
+    <string name="calibrate_skip">Skip</string>
+    <string name="calibrate_done">Done</string>
+    <string name="calibrate_saved">Controls saved.</string>
+    <string name="calibrate_no_capture">Couldn\'t capture the screen. Make sure Shizuku is running and try again.</string>
+
+    <!-- Control labels (panel + calibration) -->
+    <string name="control_stop">Stop</string>
+    <string name="control_start">Start</string>
+    <string name="control_pause">Pause</string>
+    <string name="control_speed_up">Speed +</string>
+    <string name="control_speed_down">Speed −</string>
+    <string name="control_incline_up">Incline +</string>
+    <string name="control_incline_down">Incline −</string>
+
+    <!-- Floating panel -->
+    <string name="overlay_title">TreadLink · drag to move</string>
+    <string name="overlay_readout">%1$.1f km/h · %2$.1f %% · %3$d bpm</string>
+    <string name="overlay_open_treadmill">Open treadmill app</string>
+    <string name="overlay_screen_off">Screen off</string>
+    <string name="overlay_vol_down">Vol −</string>
+    <string name="overlay_vol_up">Vol +</string>
+    <string name="overlay_hide">Hide panel</string>
+    <string name="overlay_belt_stopped">Start the belt first</string>
+    <string name="overlay_confirm_start">Tap Start again to confirm</string>
+    <string name="overlay_no_shizuku">Shizuku not ready</string>
+    <string name="overlay_not_calibrated">Calibrate this control first</string>
+    <string name="overlay_failed">Couldn\'t send that</string>
 </resources>
