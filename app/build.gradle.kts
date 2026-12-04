@@ -12,8 +12,9 @@ android {
 
     defaultConfig {
         applicationId = "com.bismanautomations.treadlink.console"
-        // Treadmill consoles run old Android releases.
-        minSdk = 21
+        // Treadmill consoles run old Android releases, but Shizuku (the control
+        // feature) needs API 23+. Android 5.0-5.1 consoles are not supported.
+        minSdk = 23
         targetSdk = 35
         versionCode = providers.gradleProperty("treadlink.versionCode").get().toInt()
         versionName = providers.gradleProperty("treadlink.versionName").get()

@@ -51,8 +51,9 @@ before changing anything.
   The device must be reachable by ADB to start Shizuku; root is not used, and is
   not available on the target console (patched exploit, no USB for BROM).
 - Every parser change comes with a new vector in `vectors.json`.
-- minSdk 21: consoles run old Android. Guard newer APIs with
-  `Build.VERSION.SDK_INT` checks; lint's NewApi check is fatal.
+- minSdk 23: consoles run old Android, but Shizuku's provider requires 23+.
+  Guard newer APIs with `Build.VERSION.SDK_INT` checks; lint's NewApi check is
+  fatal.
 - No dependencies beyond `androidx.core` and `dev.rikka.shizuku:api`/`:provider`
   (for the control feature) without a good reason; the APK is sideloaded onto
   small, old tablets.
