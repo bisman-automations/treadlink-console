@@ -61,7 +61,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.core:core-ktx:1.20.0")
 
     // Shizuku: run shell-level commands (taps, tablet settings) without root, for
     // the optional Home Assistant control feature. Read-only operation uses neither.
